@@ -5,49 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0b2a5b">
+<meta name="theme-color" content="#1b75bb">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Share your Sea Rocket review</title>
 <style>
-  :root { --navy:#0b2a5b; --navy2:#123a7a; --ink:#102040; --muted:#5a6a85; --line:#d9e1ee; --bg:#f3f6fb; }
+  :root { --red:#be1e2d; --blue:#1b75bb; --blue2:#145a91; --sky:#6cb4e4; --ink:#12263f; --muted:#5b6b80; --line:#d6e3f0; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; padding:0; background:var(--bg); color:var(--ink);
+  html,body { margin:0; padding:0; color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
-  header { background:var(--navy); color:#fff; text-align:center; padding:calc(18px + env(safe-area-inset-top)) 16px 18px; }
-  header .brand { font-weight:800; font-size:18px; letter-spacing:.3px; }
-  header .loc { margin-top:4px; font-size:14px; opacity:.85; }
-  main { max-width:480px; margin:0 auto; padding:20px 16px calc(28px + env(safe-area-inset-bottom)); }
-  h1 { font-size:22px; line-height:1.25; margin:4px 0 6px; color:var(--navy); }
-  p.sub { margin:0 0 14px; color:var(--muted); font-size:15px; line-height:1.4; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; box-shadow:0 1px 3px rgba(11,42,91,.08); }
-  label { display:block; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin:0 0 6px 2px; }
-  textarea#review { width:100%; min-height:150px; border:0; outline:0; resize:none; background:transparent;
+  body { min-height:100vh; background:#eaf4fc linear-gradient(180deg,#ffffff 0,#eaf4fc 260px,#dcecf8 100%) no-repeat; }
+  main { max-width:480px; margin:0 auto; padding:calc(26px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom)); text-align:center; }
+  .logo { display:block; width:min(260px,68vw); height:auto; margin:0 auto 18px; }
+  h1 { font-size:27px; line-height:1.2; margin:0 0 8px; color:var(--blue); font-weight:800; letter-spacing:-.2px; }
+  h1::after { content:""; display:block; width:56px; height:4px; border-radius:2px; background:var(--red); margin:12px auto 0; }
+  .where { display:inline-block; margin:14px auto 0; padding:5px 13px; border-radius:999px; background:#fff; border:1px solid var(--line);
+    font-size:13px; font-weight:700; color:var(--blue2); }
+  p.sub { margin:14px 6px 18px; color:var(--muted); font-size:16px; line-height:1.45; }
+  .card { text-align:left; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 14px 10px; box-shadow:0 2px 10px rgba(27,117,187,.12); }
+  label { display:block; font-size:12px; font-weight:800; color:var(--red); text-transform:uppercase; letter-spacing:.8px; margin:0 0 6px 2px; }
+  textarea#review { width:100%; min-height:150px; border:0; outline:0; resize:none; background:transparent; display:block;
     font:inherit; font-size:17px; line-height:1.45; color:var(--ink); padding:2px; -webkit-user-select:text; user-select:text; }
-  button#go { display:block; width:100%; margin-top:18px; padding:18px 12px; border:0; border-radius:14px;
-    background:var(--navy); color:#fff; font:inherit; font-size:19px; font-weight:800; cursor:pointer;
-    box-shadow:0 3px 0 var(--navy2); }
-  button#go:active { transform:translateY(2px); box-shadow:none; }
-  button#go[disabled] { opacity:.6; }
-  .hint { text-align:center; margin:12px 4px 0; font-size:16px; font-weight:600; color:var(--navy); }
-  #status { text-align:center; min-height:22px; margin:10px 4px 0; font-size:15px; color:var(--muted); }
+  button#go { display:block; width:100%; margin-top:20px; padding:18px 12px; border:0; border-radius:16px;
+    background:var(--blue); color:#fff; font:inherit; font-size:19px; font-weight:800; cursor:pointer;
+    box-shadow:0 4px 0 var(--blue2),0 8px 18px rgba(27,117,187,.28); }
+  button#go:active { transform:translateY(3px); box-shadow:0 1px 0 var(--blue2); }
+  button#go[disabled] { opacity:.65; }
+  .hint { margin:14px 4px 0; font-size:16px; font-weight:700; color:var(--blue2); }
+  #status { min-height:22px; margin:10px 4px 0; font-size:15px; color:var(--muted); }
   #status.ok { color:#0a6b3a; font-weight:700; }
   #status.warn { color:#9a3b00; font-weight:600; }
-  a.alt { display:block; text-align:center; margin:14px 0 0; color:var(--navy); font-size:15px; }
-  .fine { margin-top:22px; text-align:center; font-size:12px; color:var(--muted); line-height:1.5; }
+  a.alt { display:block; margin:14px 0 0; color:var(--blue2); font-size:16px; font-weight:700; }
+  .fine { margin-top:24px; font-size:12px; color:var(--muted); line-height:1.55; }
   .hidden { display:none !important; }
-  .err { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center; color:var(--ink); }
+  .err { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; color:var(--ink); line-height:1.45; }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">Sea Rocket Water Adventures</div>
-  <div class="loc" id="locName"></div>
-</header>
 <main>
+  <img class="logo" src="logo.svg" width="560" height="217" alt="Sea Rocket Water Adventures">
   <div id="view">
-    <h1>Thanks for riding with us!</h1>
+    <h1 id="heading">Thanks for riding with us!</h1>
+    <div class="where" id="locName"></div>
     <p class="sub">Here are your words, exactly as you wrote them. Tap the button to copy them and open our Google review box.</p>
-    <label for="review">Your review</label>
-    <div class="card"><textarea id="review" readonly spellcheck="false" aria-label="Your review text"></textarea></div>
+    <div class="card">
+      <label for="review">Your review</label>
+      <textarea id="review" readonly spellcheck="false" aria-label="Your review text"></textarea>
+    </div>
     <button id="go" type="button">Copy and open Google</button>
     <div class="hint">Paste your words and tap Post</div>
     <div id="status" role="status" aria-live="polite"></div>
@@ -59,17 +62,53 @@
 <script>
 (function () {
   "use strict";
-  // Location keys -> display name + Google review link (stored here; the URL only carries the key).
-  var LOCATIONS = {
-    ftl: { name: "Fort Lauderdale Parasail",
-           url: "https://search.google.com/local/writereview?placeid=ChIJvbgKei0B2YgRTasfnt-qzuo" },
-    oc:  { name: "Ocean City",
-           url: "https://search.google.com/local/writereview?placeid=ChIJaeh6Br0puYkRGpeGO1Mlw74" },
-    bb:  { name: "Bradenton Beach / Anna Maria Island",
-           url: "https://search.google.com/local/writereview?placeid=ChIJNy0SZDoRw4gR5VUzjYr_EoI" },
-    ci:  { name: "Chincoteague Island",
-           url: "https://search.google.com/local/writereview?placeid=ChIJ-e1mR7JpuYkRmZgmk3mKTj8" }
+  // Listing keys -> display name, product type and Google place id. Generated from config.json by sync_page_listings.py.
+  /*LISTINGS-START (generated by sync_page_listings.py from config.json)*/
+  var LISTINGS = {
+    "ftl-parasail": {
+      "n": "Fort Lauderdale Parasailing",
+      "p": "parasail",
+      "id": "ChIJvbgKei0B2YgRTasfnt-qzuo"
+    },
+    "ftl-boat": {
+      "n": "Fort Lauderdale Cruises",
+      "p": "boat",
+      "id": "ChIJjX6A9_gB2YgRRDyi_9ic9Bc"
+    },
+    "oc-parasail": {
+      "n": "Ocean City Parasailing",
+      "p": "parasail",
+      "id": "ChIJaeh6Br0puYkRGpeGO1Mlw74"
+    },
+    "oc-boat": {
+      "n": "Ocean City",
+      "p": "boat",
+      "id": "ChIJaeh6Br0puYkRGpeGO1Mlw74"
+    },
+    "oc-banana": {
+      "n": "Ocean City Banana Boats (Midtown)",
+      "p": "boat",
+      "id": "ChIJ92kqmRvXuIkRmS-kWi1ezqQ"
+    },
+    "bb-parasail": {
+      "n": "Bradenton Beach Parasailing",
+      "p": "parasail",
+      "id": "ChIJNy0SZDoRw4gR5VUzjYr_EoI"
+    },
+    "bb-boat": {
+      "n": "Anna Maria Island Boat Tours",
+      "p": "boat",
+      "id": "ChIJEQzF-SQRw4gRNeZF3b7z8_g"
+    },
+    "ci-boat": {
+      "n": "Chincoteague Island",
+      "p": "boat",
+      "id": "ChIJ-e1mR7JpuYkRmZgmk3mKTj8"
+    }
   };
+  var ALIASES = {"ftl": "ftl-parasail", "oc": "oc-boat", "bb": "bb-parasail", "ci": "ci-boat"};
+  /*LISTINGS-END*/
+  var REVIEW_URL = "https://search.google.com/local/writereview?placeid=";
 
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(window.location.search);
@@ -86,7 +125,9 @@
   }
 
   var key = (q.get("l") || "").toLowerCase();
-  var loc = Object.prototype.hasOwnProperty.call(LOCATIONS, key) ? LOCATIONS[key] : null;
+  var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  if (has(ALIASES, key)) key = ALIASES[key];            // old location keys (ftl/oc/bb/ci) -> default listing
+  var loc = has(LISTINGS, key) ? { name: LISTINGS[key].n, product: LISTINGS[key].p, url: REVIEW_URL + LISTINGS[key].id } : null;
   var text = null;
   try {
     if (q.has("b")) text = b64urlDecode(q.get("b"));
@@ -109,6 +150,7 @@
 
   if (!loc) { showError("Sorry, this link looks incomplete. Please tap the link in your text message again, or reply to our text and we'll help."); return; }
   $("locName").textContent = loc.name;
+  $("heading").textContent = loc.product === "parasail" ? "Thanks for flying with us!" : "Thanks for riding with us!";
   if (!text) { showError("We couldn't find your review words in this link.", true); return; }
 
   var ta = $("review"), status = $("status"), btn = $("go"), openOnly = $("openOnly");
