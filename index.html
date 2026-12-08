@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b2a5b">
+<title>Share your Sea Rocket review</title>
+<style>
+  :root { --navy:#0b2a5b; --navy2:#123a7a; --ink:#102040; --muted:#5a6a85; --line:#d9e1ee; --bg:#f3f6fb; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  header { background:var(--navy); color:#fff; text-align:center; padding:calc(18px + env(safe-area-inset-top)) 16px 18px; }
+  header .brand { font-weight:800; font-size:18px; letter-spacing:.3px; }
+  header .loc { margin-top:4px; font-size:14px; opacity:.85; }
+  main { max-width:480px; margin:0 auto; padding:20px 16px calc(28px + env(safe-area-inset-bottom)); }
+  h1 { font-size:22px; line-height:1.25; margin:4px 0 6px; color:var(--navy); }
+  p.sub { margin:0 0 14px; color:var(--muted); font-size:15px; line-height:1.4; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; box-shadow:0 1px 3px rgba(11,42,91,.08); }
+  label { display:block; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin:0 0 6px 2px; }
+  textarea#review { width:100%; min-height:150px; border:0; outline:0; resize:none; background:transparent;
+    font:inherit; font-size:17px; line-height:1.45; color:var(--ink); padding:2px; -webkit-user-select:text; user-select:text; }
+  button#go { display:block; width:100%; margin-top:18px; padding:18px 12px; border:0; border-radius:14px;
+    background:var(--navy); color:#fff; font:inherit; font-size:19px; font-weight:800; cursor:pointer;
+    box-shadow:0 3px 0 var(--navy2); }
+  button#go:active { transform:translateY(2px); box-shadow:none; }
+  button#go[disabled] { opacity:.6; }
+  .hint { text-align:center; margin:12px 4px 0; font-size:16px; font-weight:600; color:var(--navy); }
+  #status { text-align:center; min-height:22px; margin:10px 4px 0; font-size:15px; color:var(--muted); }
+  #status.ok { color:#0a6b3a; font-weight:700; }
+  #status.warn { color:#9a3b00; font-weight:600; }
+  a.alt { display:block; text-align:center; margin:14px 0 0; color:var(--navy); font-size:15px; }
+  .fine { margin-top:22px; text-align:center; font-size:12px; color:var(--muted); line-height:1.5; }
+  .hidden { display:none !important; }
+  .err { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center; color:var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Sea Rocket Water Adventures</div>
+  <div class="loc" id="locName"></div>
+</header>
+<main>
+  <div id="view">
+    <h1>Thanks for riding with us!</h1>
+    <p class="sub">Here are your words, exactly as you wrote them. Tap the button to copy them and open our Google review box.</p>
+    <label for="review">Your review</label>
+    <div class="card"><textarea id="review" readonly spellcheck="false" aria-label="Your review text"></textarea></div>
+    <button id="go" type="button">Copy and open Google</button>
+    <div class="hint">Paste your words and tap Post</div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <a class="alt hidden" id="openOnly" href="#" rel="noopener">Open the Google review box</a>
+  </div>
+  <div id="error" class="err hidden"></div>
+  <div class="fine">You post the review yourself from your own Google account.<br>We never post for you or change your words.</div>
+</main>
+<script>
+(function () {
+  "use strict";
+  // Location keys -> display name + Google review link (stored here; the URL only carries the key).
+  var LOCATIONS = {
+    ftl: { name: "Fort Lauderdale Parasail",
+           url: "https://search.google.com/local/writereview?placeid=ChIJvbgKei0B2YgRTasfnt-qzuo" },
+    oc:  { name: "Ocean City",
+           url: "https://search.google.com/local/writereview?placeid=ChIJaeh6Br0puYkRGpeGO1Mlw74" },
+    bb:  { name: "Bradenton Beach / Anna Maria Island",
+           url: "https://search.google.com/local/writereview?placeid=ChIJNy0SZDoRw4gR5VUzjYr_EoI" },
+    ci:  { name: "Chincoteague Island",
+           url: "https://search.google.com/local/writereview?placeid=ChIJ-e1mR7JpuYkRmZgmk3mKTj8" }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(window.location.search);
+  if (!q.has("l") && !q.has("t") && !q.has("b") && window.location.hash.length > 1) {
+    q = new URLSearchParams(window.location.hash.slice(1)); // also accept #l=..&t=..
+  }
+
+  function b64urlDecode(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+
+  var key = (q.get("l") || "").toLowerCase();
+  var loc = Object.prototype.hasOwnProperty.call(LOCATIONS, key) ? LOCATIONS[key] : null;
+  var text = null;
+  try {
+    if (q.has("b")) text = b64urlDecode(q.get("b"));
+    else if (q.has("t")) text = q.get("t"); // URLSearchParams already url-decodes ('+' = space)
+  } catch (e) { text = null; }
+  if (text !== null) text = text.replace(/\r\n/g, "\n").trim();
+
+  function showError(msg, withLink) {
+    $("view").classList.add("hidden");
+    var box = $("error");
+    box.classList.remove("hidden");
+    box.textContent = msg;
+    if (withLink && loc) {
+      var a = document.createElement("a");
+      a.className = "alt"; a.href = loc.url; a.rel = "noopener";
+      a.textContent = "Open the Google review box";
+      box.appendChild(a);
+    }
+  }
+
+  if (!loc) { showError("Sorry, this link looks incomplete. Please tap the link in your text message again, or reply to our text and we'll help."); return; }
+  $("locName").textContent = loc.name;
+  if (!text) { showError("We couldn't find your review words in this link.", true); return; }
+
+  var ta = $("review"), status = $("status"), btn = $("go"), openOnly = $("openOnly");
+  ta.value = text;
+  openOnly.href = loc.url;
+  // size the box to the text
+  function fit() { ta.style.height = "auto"; ta.style.height = Math.min(Math.max(ta.scrollHeight, 150), 420) + "px"; }
+  fit();
+  // tapping the text selects it all, so a manual copy is one tap away
+  function selectAll() { ta.focus(); ta.setSelectionRange(0, ta.value.length); }
+  ta.addEventListener("focus", function () { setTimeout(function () { try { ta.setSelectionRange(0, ta.value.length); } catch (e) {} }, 0); });
+
+  function setStatus(msg, cls) { status.textContent = msg; status.className = cls || ""; }
+
+  // Synchronous copy that works inside a tap on iOS Safari (temp, editable element + ranged selection).
+  function legacyCopy(str) {
+    var el = document.createElement("textarea");
+    el.value = str;
+    el.setAttribute("contenteditable", "true");
+    el.readOnly = false;
+    el.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;";
+    document.body.appendChild(el);
+    var ok = false;
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      el.setSelectionRange(0, str.length);
+      ok = document.execCommand("copy");
+    } catch (e) { ok = false; }
+    document.body.removeChild(el);
+    return ok;
+  }
+
+  function copyText(str) {
+    // Start both methods inside the tap; resolve true if either worked.
+    var legacy = legacyCopy(str);
+    if (!(navigator.clipboard && navigator.clipboard.writeText)) return Promise.resolve(legacy);
+    return navigator.clipboard.writeText(str).then(function () { return true; }, function () { return legacy; });
+  }
+
+  var busy = false;
+  btn.addEventListener("click", function () {
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    setStatus("Copying…");
+    var timeout = new Promise(function (res) { setTimeout(function () { res(null); }, 1200); });
+    Promise.race([copyText(text), timeout]).then(function (ok) {
+      if (ok === true) {
+        setStatus("Copied! Opening Google…", "ok");
+        openOnly.classList.remove("hidden");
+        setTimeout(function () { window.location.href = loc.url; }, 350);
+        setTimeout(function () { busy = false; btn.disabled = false; setStatus("Copied. If Google didn't open, tap the link below.", "ok"); }, 4000);
+      } else {
+        // Copy blocked: select the text so the guest can copy by hand, then open Google themselves.
+        busy = false; btn.disabled = false;
+        selectAll();
+        setStatus("Your text is selected. Tap Copy in the pop-up (or press and hold the text and choose Copy), then tap the link below.", "warn");
+        openOnly.classList.remove("hidden");
+        btn.textContent = "Copy again";
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
